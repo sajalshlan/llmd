@@ -93,9 +93,3 @@ Open `http://localhost:5173` in your browser.
 - Best supported on Google Chrome (Web Speech API compatibility)
 - Interview questions are currently scoped to frontend and web development topics
 - Requires an OpenAI API key
-
----
-
-## Author
-
-Sajal Sharma — [@sajalshlan](https://github.com/sajalshlan)
