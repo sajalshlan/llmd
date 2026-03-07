@@ -1,95 +1,96 @@
-# JobJesus
+# llmd
 
-An AI-powered mock interview application built for the AI2k23 Hackathon.
-
-Live Demo: https://job-jesus.vercel.app
+A FastAPI microservice that converts any webpage into clean Markdown. Designed for feeding web content directly into LLMs without the noise of raw HTML.
 
 ---
 
 ## Overview
 
-JobJesus is a voice-based mock interview simulator powered by GPT-3.5. It asks the user 10 interview questions, listens to spoken answers via microphone, evaluates responses in real time, and provides a final grade with improvement feedback at the end of the session.
+Raw HTML is not suitable for LLM input — it contains navigation bars, footers, ads, and markup that obscure the actual content. `llmd` fetches any URL, extracts the main content using a readability algorithm (the same engine behind Firefox Reader Mode), and returns clean, structured Markdown in a single API call.
 
 ---
 
 ## How It Works
 
-1. The AI interviewer presents a question and reads it aloud
-2. The user clicks Start and speaks their answer
-3. The speech is transcribed in real time
-4. GPT-3.5 evaluates the answer and either asks a follow-up question or moves on
-5. After 10 questions, the interviewer provides an overall grade out of 10 and specific improvement notes
+1. A GET request is made with a URL as the path parameter
+2. The page is fetched with a standard browser User-Agent
+3. Main content is extracted using `readability-lxml`
+4. The HTML is converted to Markdown via `markdownify`
+5. The cleaned Markdown is returned as plain text
+
+---
+
+## API
+
+### `GET /{url}`
+
+| Parameter | Description |
+|---|---|
+| `url` | Any valid URL (plain or URL-encoded). `https://` is prepended automatically if missing. |
+
+**Response:** `text/plain` — the page content as clean Markdown.
+
+**Rate limit:** 10 requests per minute per IP. Returns `429` if exceeded.
+
+### Example
+
+```bash
+curl https://your-deployment.com/https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)
+```
 
 ---
 
 ## Features
 
-- Voice input via Web Speech API
-- Text-to-speech output so the interviewer speaks back to the user
-- Dynamic cross-questioning when answers are incomplete
-- Final performance review with a grade and actionable feedback
-- Real-time speech transcription displayed on screen
+- Main content extraction using `readability-lxml`
+- Clean Markdown output with proper headings, lists, and code blocks
+- Rate limiting via `slowapi` (10 requests/minute per IP)
+- Automatic URL normalization — handles URL-encoded inputs and missing `https://`
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| | |
 |---|---|
-| Frontend | React + Vite |
-| AI | OpenAI GPT-3.5-turbo |
-| Speech-to-Text | react-speech-recognition (Web Speech API) |
-| Text-to-Speech | react-speech-kit |
-| UI | PrimeReact |
-| Deployment | Vercel |
+| Framework | FastAPI |
+| Content extraction | readability-lxml |
+| HTML to Markdown | markdownify |
+| Rate limiting | slowapi |
 
 ---
 
-## Getting Started
+## Running Locally
 
 ### Prerequisites
-- Node.js 16+
-- An OpenAI API key
+- Python 3.8+
 
-### Installation
+### Setup
 
 ```bash
-git clone https://github.com/sajalshlan/JobJesus.git
-cd JobJesus
-npm install
-```
-
-### Environment Setup
-
-Create a `.env` file in the root directory:
-
-```env
-VITE_OPENAI_API_KEY=your_openai_api_key_here
+git clone https://github.com/sajalshlan/llmd.git
+cd llmd
+pip install -r requirements.txt
 ```
 
 ### Run
 
 ```bash
-npm run dev
+uvicorn s3:app --reload
 ```
 
-Open `http://localhost:5173` in your browser.
+Server starts at `http://localhost:8000`.
+
+### Example Request
+
+```bash
+curl http://localhost:8000/https://example.com/some-article
+```
 
 ---
 
-## Usage
+## Use Cases
 
-1. Open the application
-2. Click **Start** to activate the microphone
-3. Speak your answer to the displayed question
-4. Click **Stop** when done
-5. Wait for the AI to respond and ask the next question
-6. After 10 questions, receive your final grade and feedback
-
----
-
-## Limitations
-
-- Best supported on Google Chrome (Web Speech API compatibility)
-- Interview questions are currently scoped to frontend and web development topics
-- Requires an OpenAI API key
+- Feeding articles and documentation into LLM prompts
+- Building RAG pipelines that ingest live web content
+- Cleaning up blog posts or documentation pages for summarization
