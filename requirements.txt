@@ -47,3 +47,9 @@ typing_extensions==4.12.2
 urllib3==2.3.0
 uvicorn==0.34.0
 wrapt==1.17.2
+razorpay
+sqlalchemy
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
